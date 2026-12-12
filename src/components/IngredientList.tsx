@@ -50,7 +50,8 @@ export function IngredientList({ result, showDryYeast, onToggleYeast }: Props) {
       </h2>
       <p className="mt-1 font-semibold tabular-nums text-ink">
         {balls.count} {unitName(result.unit, balls.count)} da {balls.weightG} g
-        {balls.leftoverG > 0 && <> + {balls.leftoverG} g di impasto avanzato</>}.
+        {balls.leftoverG > 0 && <> + {balls.leftoverG} g di impasto avanzato</>}
+        {ing.scrapG > 0 && <> + {ing.scrapG} g di margine per lo scarto</>}.
       </p>
       <dl className="mt-1 divide-y divide-line">
         <Row name="Farina" grams={ing.flourG} />

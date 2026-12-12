@@ -89,7 +89,10 @@ describe('quantities', () => {
       referenceInput({ quantity: { mode: 'balls', balls: 6, ballWeightG: 280 } }),
     );
     expect(r.balls).toEqual({ count: 6, weightG: 280, leftoverG: 0 });
-    expect(Math.abs(r.ingredients.totalG - 1680)).toBeLessThanOrEqual(2);
+    // 1680 g of balls plus the scrap margin.
+    expect(r.ingredients.scrapG).toBeGreaterThan(0);
+    expect(Math.abs(r.ingredients.totalG - 1680 - r.ingredients.scrapG)).toBe(0);
+    expect(Math.abs(r.ingredients.scrapG - 16.8)).toBeLessThanOrEqual(2);
   });
 
   it('adds oil to the total for contemporanea', () => {

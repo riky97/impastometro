@@ -1,4 +1,5 @@
 import type { QuantityInput } from './types';
+import { SCRAP_PCT } from '../data/quantity';
 import { dryYeastG, freshYeastG, needsDilution } from './yeast';
 
 export interface Ingredients {
@@ -10,6 +11,8 @@ export interface Ingredients {
   dryYeastG: number;
   yeastNeedsDilution: boolean;
   totalG: number;
+  /** Dough made beyond the pieces to cover handling loss (ball mode only), included in totalG. */
+  scrapG: number;
 }
 
 export interface BallSplit {
@@ -33,12 +36,13 @@ export function computeIngredients(quantity: QuantityInput, pct: Percentages): I
   const flourG =
     quantity.mode === 'flour'
       ? Math.round(quantity.flourKg * 1000)
-      : Math.round((quantity.balls * quantity.ballWeightG) / doughRatio);
+      : Math.round((quantity.balls * quantity.ballWeightG * (1 + SCRAP_PCT / 100)) / doughRatio);
 
   const waterG = Math.round((flourG * pct.hydrationPct) / 100);
   const saltG = Math.round((flourG * pct.saltPct) / 100);
   const oilG = round1((flourG * pct.oilPct) / 100);
   const fresh = freshYeastG(flourG, pct.yeastPct);
+  const totalG = Math.round(flourG + waterG + saltG + oilG + fresh);
   return {
     flourG,
     waterG,
@@ -47,7 +51,8 @@ export function computeIngredients(quantity: QuantityInput, pct: Percentages): I
     freshYeastG: fresh,
     dryYeastG: dryYeastG(fresh),
     yeastNeedsDilution: needsDilution(fresh),
-    totalG: Math.round(flourG + waterG + saltG + oilG + fresh),
+    totalG,
+    scrapG: quantity.mode === 'balls' ? totalG - quantity.balls * quantity.ballWeightG : 0,
   };
 }
 

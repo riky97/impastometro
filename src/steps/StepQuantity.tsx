@@ -111,7 +111,8 @@ export function StepQuantity({ state, result }: { state: WizardState; result: Ca
       <p className="rounded-control bg-brand-50 p-3.5 text-sm text-ink" aria-live="polite">
         Impasto totale: <strong>{ingredients.totalG} g</strong> = {balls.count}{' '}
         {unitName(unit.kind, balls.count)} da {balls.weightG} g
-        {balls.leftoverG > 0 && <> + {balls.leftoverG} g di impasto avanzato</>}.
+        {balls.leftoverG > 0 && <> + {balls.leftoverG} g di impasto avanzato</>}
+        {ingredients.scrapG > 0 && <> + {ingredients.scrapG} g di margine per lo scarto</>}.
       </p>
 
       <StepFooter step={3} disabled={issues.length > 0} />
