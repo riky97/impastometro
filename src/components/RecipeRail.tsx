@@ -4,7 +4,7 @@ import { RecipeFileActions } from './RecipeFileActions';
 import { btnPrimary } from './ui';
 import { PROFILES } from '../data/profiles';
 import { createDefaultState } from '../state/defaults';
-import { useRecipes } from '../state/recipes';
+import { isUnsaved, useRecipes } from '../state/recipes';
 import type { WizardState } from '../state/schema';
 import { summarize } from '../state/summary';
 import { setView, showRecipe, useRecipeId, useView } from '../state/ui';
@@ -48,7 +48,7 @@ export function RecipeRail({ state }: { state: WizardState }) {
   const recipes = useRecipes();
   const view = useView();
   const viewedId = useRecipeId();
-  const inProgress = state.confirmed.some(Boolean);
+  const inProgress = isUnsaved(state, recipes);
   const { requestNew, dialogs } = useRecipeFlows(inProgress);
   const now = Date.now();
 

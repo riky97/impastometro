@@ -6,7 +6,7 @@ import { btnPrimary, btnSecondary } from '../components/ui';
 import { unitName } from '../data/messages.it';
 import { PROFILES } from '../data/profiles';
 import { createDefaultState } from '../state/defaults';
-import { recipeActions, useRecipes } from '../state/recipes';
+import { isUnsaved, recipeActions, useRecipes } from '../state/recipes';
 import type { WizardState } from '../state/schema';
 import { summarize } from '../state/summary';
 import { setView, showRecipe } from '../state/ui';
@@ -38,7 +38,7 @@ function InProgressBar({ state }: { state: WizardState }) {
 
 export function Dashboard({ state }: { state: WizardState }) {
   const recipes = useRecipes();
-  const inProgress = state.confirmed.some(Boolean);
+  const inProgress = isUnsaved(state, recipes);
   const { requestNew, requestDuplicate, requestRemove, dialogs } = useRecipeFlows(inProgress);
   const now = Date.now();
 

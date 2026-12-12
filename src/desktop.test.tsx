@@ -54,7 +54,8 @@ describe('desktop rail', () => {
     for (let step = 1; step <= 4; step++) await user.click(confirmButton());
     await user.click(screen.getByRole('button', { name: 'Salva ricetta' }));
 
-    expect(within(rail()).getByText('In corso')).toBeInTheDocument();
+    // Just saved: nothing unsaved left to resume.
+    expect(within(rail()).queryByText('In corso')).not.toBeInTheDocument();
     const item = within(rail()).getByRole('button', { name: /^Napoletana classica/ });
     expect(item).toHaveTextContent('6 × 280 g · 63%');
 
@@ -74,6 +75,7 @@ describe('desktop rail', () => {
     await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Elimina' }));
     expect(within(rail()).queryByRole('button', { name: /Sabato/ })).not.toBeInTheDocument();
     expect(within(rail()).getByText('Ricette salvate · 0')).toBeInTheDocument();
+    expect(within(rail()).getByText('In corso')).toBeInTheDocument();
     stop();
   });
 
@@ -84,8 +86,8 @@ describe('desktop rail', () => {
     await user.click(screen.getByRole('button', { name: 'Salva ricetta' }));
     await user.click(within(rail()).getByRole('button', { name: /^Napoletana classica/ }));
 
+    // The calculation is the saved recipe, so nothing is lost: no confirmation.
     await user.click(screen.getByRole('button', { name: 'Duplica' }));
-    await user.click(screen.getByRole('button', { name: 'Cancella e duplica' }));
     expect(screen.getByRole('button', { name: /4\. Tempo/ })).toHaveAttribute(
       'aria-current',
       'step',

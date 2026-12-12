@@ -76,7 +76,6 @@ describe('recipes of every product', () => {
     await saveRecipeFor(user, /Focaccia di Recco/);
     await user.click(screen.getByRole('button', { name: 'Ricette' }));
     await user.click(screen.getByRole('button', { name: 'Duplica' }));
-    await user.click(screen.getByRole('button', { name: 'Cancella e duplica' }));
 
     const { startLocal, bakeLocal, pizzaId } = wizardStore.getState();
     expect(pizzaId).toBe('recco');

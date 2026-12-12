@@ -131,6 +131,36 @@ describe('dashboard', () => {
     stop();
   });
 
+  it('hides the unfinished calculation once saved, also after a reload, until it is edited', async () => {
+    const user = userEvent.setup();
+    let stop = await loadPage(storage);
+    await user.click(screen.getByRole('button', { name: 'Nuovo impasto' }));
+    for (let step = 1; step <= 4; step++) await user.click(confirmButton());
+    await user.click(screen.getByRole('button', { name: 'Salva ricetta' }));
+    await user.click(screen.getByRole('button', { name: 'Ricette' }));
+    expect(screen.queryByText('Calcolo in corso')).not.toBeInTheDocument();
+    // Nothing unsaved to lose: a new dough starts without the confirmation.
+    await user.click(screen.getByRole('button', { name: 'Nuovo impasto' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    closePage(stop);
+
+    stop = await loadPage(storage);
+    expect(screen.queryByText('Calcolo in corso')).not.toBeInTheDocument();
+    closePage(stop);
+  });
+
+  it('shows the saved calculation again as in progress once a field is edited', async () => {
+    const user = userEvent.setup();
+    await loadPage(storage);
+    const { actions, wizardStore } = await import('./state/store');
+    await user.click(screen.getByRole('button', { name: 'Nuovo impasto' }));
+    for (let step = 1; step <= 4; step++) await user.click(confirmButton());
+    await user.click(screen.getByRole('button', { name: 'Salva ricetta' }));
+    actions.edit(4, { ambientTempC: wizardStore.getState().ambientTempC + 1 });
+    await user.click(screen.getByRole('button', { name: 'Ricette' }));
+    expect(screen.getByText('Calcolo in corso')).toBeInTheDocument();
+  });
+
   it('renames and deletes a recipe, asking before deleting', async () => {
     const user = userEvent.setup();
     const stop = await loadPage(storage);
@@ -166,6 +196,8 @@ describe('dashboard', () => {
       bakeLocal: '2026-11-21T19:30',
     }));
     await user.click(screen.getByRole('button', { name: 'Salva ricetta' }));
+    // Edited after saving: the calculation is unsaved work again, so duplicating asks first.
+    wizardStore.setState((s) => ({ ...s, ambientTempC: s.ambientTempC + 1 }));
     await user.click(screen.getByRole('button', { name: 'Ricette' }));
 
     await user.click(screen.getByRole('button', { name: 'Duplica' }));

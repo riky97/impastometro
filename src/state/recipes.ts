@@ -44,6 +44,17 @@ export const recipesStore = createStore<Recipe[]>([]);
 export const useRecipes = (): Recipe[] =>
   useSyncExternalStore(recipesStore.subscribe, recipesStore.getState);
 
+/**
+ * True while the wizard holds work that is not yet a saved recipe. Derived, not stored: right
+ * after «Salva ricetta» the inputs equal that recipe's data, and any later edit breaks the match.
+ */
+export function isUnsaved(state: WizardState, recipes: readonly Recipe[]): boolean {
+  if (!state.confirmed.some(Boolean)) return false;
+  // Both sides come out of the same zod schema, so their keys are in the same order.
+  const current = JSON.stringify(recipeDataSchema.parse(state));
+  return !recipes.some((r) => JSON.stringify(r.data) === current);
+}
+
 /** The card already shows the ball count, so the default name is just the style. */
 const autoName = (data: Recipe['data']): string => PROFILES[data.pizzaId].label;
 

@@ -3,7 +3,7 @@ import { ResultView } from '../components/ResultView';
 import { btnPrimary, btnSecondary, hintClass, inputClass } from '../components/ui';
 import { calculate } from '../engine/calculate';
 import { createDefaultState } from '../state/defaults';
-import { recipeActions, useRecipes } from '../state/recipes';
+import { isUnsaved, recipeActions, useRecipes } from '../state/recipes';
 import { toCalcInput } from '../state/selectors';
 import { useWizardState } from '../state/store';
 import { useRecipeId } from '../state/ui';
@@ -12,8 +12,9 @@ import { useRecipeFlows } from './useRecipeFlows';
 /** A saved recipe as it was when saved: same page as the result, with the saved dates. */
 export function RecipeView() {
   const id = useRecipeId();
-  const recipe = useRecipes().find((r) => r.id === id);
-  const inProgress = useWizardState().confirmed.some(Boolean);
+  const recipes = useRecipes();
+  const recipe = recipes.find((r) => r.id === id);
+  const inProgress = isUnsaved(useWizardState(), recipes);
   const { requestDuplicate, requestRemove, dialogs } = useRecipeFlows(inProgress);
   const [showDryYeast, setShowDryYeast] = useState(recipe?.data.showDryYeast ?? false);
   const [draft, setDraft] = useState<string | null>(null);
