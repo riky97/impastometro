@@ -87,6 +87,54 @@ describe('dashboard', () => {
     stop();
   });
 
+  it('edits only the times of a saved recipe, keeps them after a reload and refuses bad ones', async () => {
+    const user = userEvent.setup();
+    let stop = await loadPage(storage);
+    const { wizardStore } = await import('./state/store');
+    await user.click(screen.getByRole('button', { name: 'Nuovo impasto' }));
+    for (let step = 1; step <= 4; step++) await user.click(confirmButton());
+    wizardStore.setState((s) => ({
+      ...s,
+      startLocal: '2026-11-20T15:30',
+      bakeLocal: '2026-11-21T19:30',
+    }));
+    await user.click(screen.getByRole('button', { name: 'Salva ricetta' }));
+    const savedRecipe = () => (JSON.parse(storage.getItem(RECIPES_KEY) as string) as Recipe[])[0] as Recipe;
+    const before = savedRecipe();
+    closePage(stop);
+
+    stop = await loadPage(storage);
+    await user.click(screen.getByRole('button', { name: /^Vedi ricetta/ }));
+    await user.click(screen.getByRole('button', { name: 'Orari' }));
+    // Bake before the start: the wizard's error, and nothing is saved.
+    const bakeDate = screen.getByLabelText('Ora di cottura, data');
+    await user.clear(bakeDate);
+    await user.type(bakeDate, '2026-11-19');
+    expect(screen.getByRole('alert')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Salva orari' })).toBeDisabled();
+    expect(savedRecipe()).toEqual(before);
+
+    await user.clear(bakeDate);
+    await user.type(bakeDate, '2026-11-21');
+    await user.selectOptions(screen.getByLabelText('Ora di cottura, ore'), '21');
+    // Clearing the date reset the time, as on the wizard.
+    await user.selectOptions(screen.getByLabelText('Ora di cottura, minuti'), '30');
+    await user.selectOptions(screen.getByLabelText('Inizio impasto, ore'), '16');
+    await user.click(screen.getByRole('button', { name: 'Salva orari' }));
+    expect(screen.getByText('16:30')).toBeInTheDocument();
+    closePage(stop);
+
+    stop = await loadPage(storage);
+    const after = savedRecipe();
+    expect(after.data.startLocal).toBe('2026-11-20T16:30');
+    expect(after.data.bakeLocal).toBe('2026-11-21T21:30');
+    expect({ ...after, data: { ...after.data, startLocal: '', bakeLocal: '' } }).toEqual({
+      ...before,
+      data: { ...before.data, startLocal: '', bakeLocal: '' },
+    });
+    stop();
+  });
+
   it('opens a recipe saved before times were kept, with a plan that starts now', async () => {
     const user = userEvent.setup();
     let stop = await loadPage(storage);

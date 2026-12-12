@@ -70,6 +70,12 @@ export const recipeActions = {
     if (!trimmed) return;
     recipesStore.setState((all) => all.map((r) => (r.id === id ? { ...r, name: trimmed } : r)));
   },
+  /** The only edit a saved recipe allows besides its name: when to start and when to bake. */
+  setTimes(id: string, startLocal: string, bakeLocal: string): void {
+    recipesStore.setState((all) =>
+      all.map((r) => (r.id === id ? { ...r, data: { ...r.data, startLocal, bakeLocal } } : r)),
+    );
+  },
   remove(id: string): void {
     recipesStore.setState((all) => all.filter((r) => r.id !== id));
   },

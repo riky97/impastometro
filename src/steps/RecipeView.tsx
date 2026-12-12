@@ -7,6 +7,7 @@ import { isUnsaved, recipeActions, useRecipes } from '../state/recipes';
 import { toCalcInput } from '../state/selectors';
 import { useWizardState } from '../state/store';
 import { useRecipeId } from '../state/ui';
+import { RecipeTimesForm } from './RecipeTimesForm';
 import { useRecipeFlows } from './useRecipeFlows';
 
 /** A saved recipe as it was when saved: same page as the result, with the saved dates. */
@@ -18,6 +19,7 @@ export function RecipeView() {
   const { requestDuplicate, requestRemove, dialogs } = useRecipeFlows(inProgress);
   const [showDryYeast, setShowDryYeast] = useState(recipe?.data.showDryYeast ?? false);
   const [draft, setDraft] = useState<string | null>(null);
+  const [editingTimes, setEditingTimes] = useState(false);
   const shown = useMemo(() => {
     if (!recipe) return null;
     // Recipes saved before dates were kept fall back to a plan that starts now.
@@ -55,6 +57,16 @@ export function RecipeView() {
           </button>
         </form>
       )}
+      {editingTimes && (
+        <RecipeTimesForm
+          state={shown.state}
+          onCancel={() => setEditingTimes(false)}
+          onSave={(startLocal, bakeLocal) => {
+            recipeActions.setTimes(recipe.id, startLocal, bakeLocal);
+            setEditingTimes(false);
+          }}
+        />
+      )}
       <ResultView
         state={shown.state}
         result={shown.result}
@@ -64,6 +76,9 @@ export function RecipeView() {
           <>
             <button type="button" className={action} onClick={() => requestDuplicate(recipe)}>
               Duplica
+            </button>
+            <button type="button" className={action} onClick={() => setEditingTimes(true)}>
+              Orari
             </button>
             <button type="button" className={action} onClick={() => setDraft(recipe.name)}>
               Rinomina
