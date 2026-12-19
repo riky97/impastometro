@@ -5,7 +5,8 @@ import { MinusIcon, PlusIcon } from '../components/icons';
 import { StepFooter } from '../components/StepFooter';
 import { btnSecondary } from '../components/ui';
 import { QUANTITY_LIMITS } from '../data/quantity';
-import { UNIT_LABELS, unitName } from '../data/messages.it';
+import { babySuffix, UNIT_LABELS, unitName } from '../data/messages.it';
+import { BabyBallsField } from '../components/BabyBallsField';
 import { PROFILES } from '../data/profiles';
 import type { CalcResult } from '../engine/calculate';
 import type { WizardState } from '../state/schema';
@@ -94,6 +95,16 @@ export function StepQuantity({ state, result }: { state: WizardState; result: Ca
         }
       />
 
+      {unit.kind === 'ball' && state.quantityMode === 'balls' && (
+        <BabyBallsField
+          count={state.babyBalls}
+          weightG={state.babyBallWeightG ?? QUANTITY_LIMITS.babyBallG.default}
+          onCount={(babyBalls) => edit({ babyBalls })}
+          onWeight={(babyBallWeightG) => edit({ babyBallWeightG })}
+          error={messageFor(issues, ['baby-out-of-range'])}
+        />
+      )}
+
       {state.quantityMode === 'flour' && (
         <ChoiceGroup
           legend="Come dividere l'impasto?"
@@ -110,7 +121,7 @@ export function StepQuantity({ state, result }: { state: WizardState; result: Ca
 
       <p className="rounded-control bg-brand-50 p-3.5 text-sm text-ink" aria-live="polite">
         Impasto totale: <strong>{ingredients.totalG} g</strong> = {balls.count}{' '}
-        {unitName(unit.kind, balls.count)} da {balls.weightG} g
+        {unitName(unit.kind, balls.count)} da {balls.weightG} g{babySuffix(balls.baby)}
         {balls.leftoverG > 0 && <> + {balls.leftoverG} g di impasto avanzato</>}
         {ingredients.scrapG > 0 && <> + {ingredients.scrapG} g di margine per lo scarto</>}.
       </p>

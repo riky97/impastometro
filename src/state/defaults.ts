@@ -29,6 +29,8 @@ export function createDefaultState(nowMs: number): WizardState {
     flourKg: 1,
     ballWeightG: null,
     split: 'keep-weight',
+    babyBalls: QUANTITY_LIMITS.babyBalls.default,
+    babyBallWeightG: null,
     startLocal: formatLocalDateTime(startMs),
     bakeLocal: formatLocalDateTime(addMinutes(startMs, TIMING.defaultTotalMin)),
     route: 'fridge',

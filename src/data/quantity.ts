@@ -2,6 +2,9 @@ export const QUANTITY_LIMITS = {
   flourKg: { min: 0.25, max: 10 },
   ballG: { min: 220, max: 330, default: 280 },
   balls: { min: 1, max: 60, default: 6 },
+  /** Smaller pizzas (e.g. for children) mixed in the same dough; ball products only. */
+  babyBalls: { min: 0, max: 20, default: 0 },
+  babyBallG: { min: 100, max: 220, default: 180 },
 } as const;
 
 /**

@@ -53,6 +53,24 @@ describe('recipes of every product', () => {
     expect(parseRecipesFile(serializeRecipes(recipes))).toEqual(recipes);
   });
 
+  it('loads a recipe saved before the baby balls existed, and duplicates it with none', async () => {
+    const data: Record<string, unknown> = recipeDataSchema.parse(createDefaultState(NOW));
+    delete data.babyBalls;
+    delete data.babyBallWeightG;
+    const old = { id: 'old', name: 'Vecchia', savedAt: NOW, data };
+    storage.setItem(RECIPES_KEY, JSON.stringify([old]));
+    expect(parseRecipesFile(JSON.stringify({ app: 'impastometro', recipes: [old] }))).toHaveLength(1);
+
+    const user = userEvent.setup();
+    const stop = await loadPage(storage);
+    const { wizardStore } = await import('./state/store');
+    const card = screen.getByRole('heading', { name: 'Vecchia' }).closest('li') as HTMLElement;
+    expect(within(card).getByText(/panetti da 280 g/)).toBeInTheDocument();
+    await user.click(within(card).getByRole('button', { name: 'Duplica' }));
+    expect(wizardStore.getState()).toMatchObject({ babyBalls: 0, babyBallWeightG: null });
+    stop();
+  });
+
   it('saves a bread, keeps it across a reload and shows it with its own unit', async () => {
     const user = userEvent.setup();
     let stop = await loadPage(storage);

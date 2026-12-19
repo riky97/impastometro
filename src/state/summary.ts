@@ -11,6 +11,8 @@ export interface RecipeSummary {
   unit: UnitKind;
   balls: number;
   ballWeightG: number;
+  /** Baby balls in the same dough; count 0 when none. */
+  baby: { count: number; weightG: number };
   hydrationPct: number;
   flourG: number;
   oven: string;
@@ -24,6 +26,7 @@ export function summarize(inputs: WizardState): RecipeSummary {
     unit: result.unit,
     balls: result.balls.count,
     ballWeightG: result.balls.weightG,
+    baby: result.balls.baby,
     hydrationPct: result.hydration.value,
     flourG: result.ingredients.flourG,
     oven: OVENS[inputs.ovenId].label,

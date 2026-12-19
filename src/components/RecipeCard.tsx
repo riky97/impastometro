@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { unitName } from '../data/messages.it';
+import { babySuffix, unitName } from '../data/messages.it';
 import type { RecipeSummary } from '../state/summary';
 import { ChevronRightIcon } from './icons';
 import { ProductIcon } from './ProductIcon';
@@ -65,6 +65,7 @@ export function RecipeCard({ name, summary, onOpen, onRename, onDuplicate, onRem
                 {summary.balls}
               </span>{' '}
               {unitName(summary.unit, summary.balls)} da {summary.ballWeightG} g
+              {babySuffix(summary.baby)}
             </p>
           </div>
           {draft === null && <ChevronRightIcon className="size-5 shrink-0 text-ink-3" />}

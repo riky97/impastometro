@@ -7,11 +7,19 @@ import { createStore, wizardStore } from './store';
 
 /**
  * A saved recipe keeps the user's choices plus the dates and measured dough temperature it was
- * saved with. Those last four are optional so recipes saved before they existed still load.
+ * saved with. Those, and the baby balls, are optional so recipes saved before they existed still
+ * load; every load merges the data over a fresh default state, which fills them in.
  */
 export const recipeDataSchema = wizardSchema
   .omit({ version: true, step: true, confirmed: true, showResult: true })
-  .partial({ startLocal: true, bakeLocal: true, doughTempC: true, showDryYeast: true });
+  .partial({
+    startLocal: true,
+    bakeLocal: true,
+    doughTempC: true,
+    showDryYeast: true,
+    babyBalls: true,
+    babyBallWeightG: true,
+  });
 
 export const recipeSchema = z.object({
   id: z.string().min(1),

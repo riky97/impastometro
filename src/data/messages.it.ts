@@ -19,6 +19,8 @@ export const ISSUE_MESSAGES: Record<string, (p: Params) => string> = {
   'flour-out-of-range': (p) => `La farina deve essere tra ${p.min} e ${p.max} kg.`,
   'balls-out-of-range': (p) => `Il numero deve essere tra ${p.min} e ${p.max}.`,
   'ball-weight-out-of-range': (p) => `Il peso deve essere tra ${p.min} e ${p.max} g.`,
+  'baby-out-of-range': (p) =>
+    `Le pizze baby devono essere tra ${p.min} e ${p.max}, da ${p.minG} a ${p.maxG} g.`,
   'invalid-date': () => 'Inserisci una data e un’ora valide.',
   'bake-before-start': () => 'La cottura deve essere dopo l’inizio dell’impasto.',
   'total-too-short': (p) =>
@@ -65,6 +67,10 @@ export const UNIT_LABELS = {
 } as const;
 
 export type UnitKind = keyof typeof UNIT_LABELS;
+
+/** " + 2 baby da 200 g" after the main split; empty when there are none. */
+export const babySuffix = (baby: { count: number; weightG: number }): string =>
+  baby.count > 0 ? ` + ${baby.count} baby da ${baby.weightG} g` : '';
 
 export const unitName = (kind: UnitKind, count: number): string =>
   count === 1 ? UNIT_LABELS[kind].one : UNIT_LABELS[kind].many;

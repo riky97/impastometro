@@ -93,7 +93,7 @@ export function RecipeRail({ state }: { state: WizardState }) {
                   <RailItem
                     product={s.pizzaId}
                     title={recipe.name}
-                    meta={`${s.balls} × ${s.ballWeightG} g · ${s.hydrationPct}%`}
+                    meta={`${s.balls} × ${s.ballWeightG} g${s.baby.count > 0 ? ` + ${s.baby.count} × ${s.baby.weightG} g` : ''} · ${s.hydrationPct}%`}
                     current={view === 'recipe' && viewedId === recipe.id}
                     onClick={() => showRecipe(recipe.id)}
                   />

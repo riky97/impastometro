@@ -5,7 +5,7 @@ import { OVEN_IDS } from '../data/ovens';
 import { PRODUCT_IDS } from '../data/profiles';
 
 /** Single source of truth for the wizard state (and, in Phase 3, for what gets persisted). */
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
 
 const stepSchema = z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4)]);
 
@@ -34,6 +34,9 @@ export const wizardSchema = z.object({
   flourKg: z.number(),
   ballWeightG: z.number().nullable(),
   split: z.enum(['keep-weight', 'equal']),
+  // Baby balls (ball products, ball mode). null weight = QUANTITY_LIMITS default.
+  babyBalls: z.number().int(),
+  babyBallWeightG: z.number().nullable(),
   // Step 4: datetime-local strings, exactly as typed.
   startLocal: z.string(),
   bakeLocal: z.string(),

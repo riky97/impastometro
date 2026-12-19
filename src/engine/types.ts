@@ -7,7 +7,7 @@ export type Route = RouteId;
 export type SplitMode = 'keep-weight' | 'equal';
 
 export type QuantityInput =
-  | { mode: 'balls'; balls: number; ballWeightG: number }
+  | { mode: 'balls'; balls: number; ballWeightG: number; babyBalls: number; babyBallWeightG: number }
   | { mode: 'flour'; flourKg: number; ballWeightG: number; split: SplitMode };
 
 /** Everything the user decides. The store holds exactly this (plus wizard bookkeeping). */
@@ -69,6 +69,7 @@ export type IssueCode =
   | 'flour-out-of-range'
   | 'balls-out-of-range'
   | 'ball-weight-out-of-range'
+  | 'baby-out-of-range'
   | 'invalid-date'
   | 'bake-before-start'
   | 'total-too-short'

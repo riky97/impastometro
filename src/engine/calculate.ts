@@ -87,14 +87,19 @@ export function calculate(input: CalcInput): CalcResult {
           ...product,
         });
 
-  const ingredients = computeIngredients(input.quantity, {
+  // Baby balls exist only for ball products: trays and loaves ignore them.
+  const quantity =
+    input.quantity.mode === 'balls' && profile.unit.kind !== 'ball'
+      ? { ...input.quantity, babyBalls: 0 }
+      : input.quantity;
+  const ingredients = computeIngredients(quantity, {
     hydrationPct,
     saltPct,
     oilPct,
     yeastPct: planned.yeastPct,
   });
-  const balls = splitBalls(input.quantity, ingredients.totalG);
-  const batchDoughG = balls.count * balls.weightG;
+  const balls = splitBalls(quantity, ingredients.totalG);
+  const batchDoughG = balls.count * balls.weightG + balls.baby.count * balls.baby.weightG;
   const extras = profile.extras.map((e) => ({
     id: e.id,
     g: Math.round(e.perDoughG * batchDoughG),
@@ -140,6 +145,8 @@ export function calculate(input: CalcInput): CalcResult {
       waterTempC: water,
       ballCount: balls.count,
       ballWeightG: balls.weightG,
+      babyCount: balls.baby.count,
+      babyWeightG: balls.baby.weightG,
     }),
     suitability: {
       pizzaOven: pizzaOvenSuitability(input.pizzaId, input.ovenId),

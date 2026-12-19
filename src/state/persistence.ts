@@ -27,9 +27,12 @@ export function saveRecipes(storage: Storage | null, recipes: Recipe[]): void {
   }
 }
 
-/** Upgrades an older payload to the current schema. v1 is current, so nothing to do yet. */
+/** Upgrades an older payload to the current schema (v2). Anything else passes through. */
 export function migrate(raw: unknown): unknown {
-  // When the schema changes: bump SCHEMA_VERSION, keep the old shape here and map it forward.
+  // v1 -> v2: baby balls added, none by default.
+  if (typeof raw === 'object' && raw !== null && 'version' in raw && raw.version === 1) {
+    return { ...raw, version: 2, babyBalls: 0, babyBallWeightG: null };
+  }
   return raw;
 }
 

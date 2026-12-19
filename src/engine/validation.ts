@@ -28,6 +28,19 @@ export function validateInputs(input: CalcInput): ValidationIssue[] {
     if (!Number.isInteger(quantity.balls) || quantity.balls < min || quantity.balls > max) {
       issues.push(issue('balls-out-of-range', 'quantity', { min, max }));
     }
+    const { babyBalls: n, babyBallG: g } = QUANTITY_LIMITS;
+    if (
+      unit.kind === 'ball' &&
+      (!Number.isInteger(quantity.babyBalls) ||
+        quantity.babyBalls < n.min ||
+        quantity.babyBalls > n.max ||
+        quantity.babyBallWeightG < g.min ||
+        quantity.babyBallWeightG > g.max)
+    ) {
+      issues.push(
+        issue('baby-out-of-range', 'quantity', { min: n.min, max: n.max, minG: g.min, maxG: g.max }),
+      );
+    }
   }
   const { min: bMin, max: bMax } = unit.limitsG;
   if (quantity.ballWeightG < bMin || quantity.ballWeightG > bMax) {

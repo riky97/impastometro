@@ -35,6 +35,21 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe('page reload', () => {
+  it('keeps the baby balls', async () => {
+    const user = userEvent.setup();
+    const first = await loadPage(storage);
+    await user.click(confirmButton());
+    await user.click(confirmButton());
+    await user.click(screen.getByRole('button', { name: 'Più pizze baby' }));
+    closePage(first.stop);
+
+    const second = await loadPage(storage);
+    expect(second.store.getState()).toMatchObject({ babyBalls: 1, babyBallWeightG: null });
+    expect(screen.getByRole('spinbutton', { name: 'Numero di pizze baby' })).toHaveValue(1);
+    expect(screen.getByLabelText('Peso pizza baby')).toHaveValue('180');
+    second.stop();
+  });
+
   it('lands on the same step with the same inputs', async () => {
     const user = userEvent.setup();
     const first = await loadPage(storage);

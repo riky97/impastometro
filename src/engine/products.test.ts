@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { PRODUCT_IDS, PROFILES } from '../data/profiles';
 import { calculate } from './calculate';
 import { parseLocalDateTime } from './dates';
-import { referenceInput } from './fixtures';
+import { NO_BABY, referenceInput } from './fixtures';
 import type { CalcInput } from './types';
 
 const at = (local: string): number => parseLocalDateTime(local) ?? NaN;
@@ -17,7 +17,7 @@ const genovese = (overrides: Partial<CalcInput> = {}): CalcInput =>
     wMax: 320,
     hydrationPct: 66,
     oilPct: 5,
-    quantity: { mode: 'balls', balls: 1, ballWeightG: 600 },
+    quantity: { mode: 'balls', balls: 1, ballWeightG: 600, ...NO_BABY },
     startMs: at('2026-11-14T16:00'),
     bakeMs: at('2026-11-15T12:00'),
     ...overrides,
@@ -31,7 +31,7 @@ const pane = (overrides: Partial<CalcInput> = {}): CalcInput =>
     wMin: 280,
     wMax: 320,
     hydrationPct: 65,
-    quantity: { mode: 'balls', balls: 2, ballWeightG: 500 },
+    quantity: { mode: 'balls', balls: 2, ballWeightG: 500, ...NO_BABY },
     route: 'no-fridge',
     startMs: at('2026-11-14T08:00'),
     bakeMs: at('2026-11-14T13:00'),
@@ -47,7 +47,7 @@ const recco = (overrides: Partial<CalcInput> = {}): CalcInput =>
     wMax: 320,
     hydrationPct: 50,
     oilPct: 10,
-    quantity: { mode: 'balls', balls: 1, ballWeightG: 300 },
+    quantity: { mode: 'balls', balls: 1, ballWeightG: 300, ...NO_BABY },
     route: 'no-fridge',
     startMs: at('2026-11-14T16:00'),
     bakeMs: at('2026-11-14T18:00'),
@@ -155,7 +155,7 @@ describe('pane', () => {
 
   it('has no extra ingredients and limits the loaf weight', () => {
     expect(calculate(pane()).extras).toEqual([]);
-    const tooLight = calculate(pane({ quantity: { mode: 'balls', balls: 2, ballWeightG: 100 } }));
+    const tooLight = calculate(pane({ quantity: { mode: 'balls', balls: 2, ballWeightG: 100, ...NO_BABY } }));
     expect(tooLight.issues.map((i) => i.code)).toContain('ball-weight-out-of-range');
   });
 });

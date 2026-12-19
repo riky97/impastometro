@@ -81,13 +81,25 @@ describe('restoring', () => {
     expect(result.state).toEqual(saved);
   });
 
+  it('upgrades a v1 payload, with no baby balls', () => {
+    const storage = new MemoryStorage();
+    const v1: Record<string, unknown> = { ...edited(createDefaultState(NOW)), version: 1 };
+    delete v1.babyBalls;
+    delete v1.babyBallWeightG;
+    storage.setItem(STORAGE_KEY, JSON.stringify(v1));
+    const result = setup(storage).persistence.restore();
+    expect(result.status).toBe('restored');
+    expect(result.state).toEqual(edited(createDefaultState(NOW)));
+    expect(result.state).toMatchObject({ version: 2, babyBalls: 0, babyBallWeightG: null });
+  });
+
   it.each([
     ['broken JSON', '{not json'],
     ['null', 'null'],
     ['an array', '[]'],
     ['a string', '"hello"'],
     ['an empty object', '{}'],
-    ['another schema version', JSON.stringify({ ...createDefaultState(NOW), version: 2 })],
+    ['another schema version', JSON.stringify({ ...createDefaultState(NOW), version: 3 })],
     ['a wrong field type', JSON.stringify({ ...createDefaultState(NOW), balls: 'many' })],
     ['an unknown enum value', JSON.stringify({ ...createDefaultState(NOW), ovenId: 'microwave' })],
     ['a bad confirmed tuple', JSON.stringify({ ...createDefaultState(NOW), confirmed: [true] })],

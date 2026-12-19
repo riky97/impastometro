@@ -31,7 +31,7 @@ describe('reference case (classica, spirale, 1 kg, 14-15 Nov 2026)', () => {
   });
 
   it('splits 5 balls of 280 g plus 261 g leftover', () => {
-    expect(result.balls).toEqual({ count: 5, weightG: 280, leftoverG: 261 });
+    expect(result.balls).toEqual({ count: 5, weightG: 280, leftoverG: 261, baby: { count: 0, weightG: 0 } });
   });
 
   it('offers 6 equal balls of ~277 g as the alternative split', () => {
@@ -40,7 +40,7 @@ describe('reference case (classica, spirale, 1 kg, 14-15 Nov 2026)', () => {
         quantity: { mode: 'flour', flourKg: 1, ballWeightG: 280, split: 'equal' },
       }),
     );
-    expect(equal.balls).toEqual({ count: 6, weightG: 277, leftoverG: 0 });
+    expect(equal.balls).toEqual({ count: 6, weightG: 277, leftoverG: 0, baby: { count: 0, weightG: 0 } });
   });
 
   it('builds the timeline within one minute', () => {

@@ -1,4 +1,5 @@
 import { PROFILES } from '../data/profiles';
+import { QUANTITY_LIMITS } from '../data/quantity';
 import { hydrationBounds, midW } from '../engine/hydration';
 import { parseLocalDateTime } from '../engine/dates';
 import type { CalcInput } from '../engine/types';
@@ -22,7 +23,13 @@ export function toCalcInput(state: WizardState): CalcInput {
     flourTempC: state.flourTempC,
     quantity:
       state.quantityMode === 'balls'
-        ? { mode: 'balls', balls: state.balls, ballWeightG }
+        ? {
+            mode: 'balls',
+            balls: state.balls,
+            ballWeightG,
+            babyBalls: state.babyBalls,
+            babyBallWeightG: state.babyBallWeightG ?? QUANTITY_LIMITS.babyBallG.default,
+          }
         : { mode: 'flour', flourKg: state.flourKg, ballWeightG, split: state.split },
     startMs: parseLocalDateTime(state.startLocal) ?? NaN,
     bakeMs: parseLocalDateTime(state.bakeLocal) ?? NaN,

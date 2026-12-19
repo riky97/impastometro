@@ -1,6 +1,9 @@
 import { parseLocalDateTime } from './dates';
 import type { CalcInput } from './types';
 
+/** Baby-ball fields for a ball-mode quantity with no baby balls. */
+export const NO_BABY = { babyBalls: 0, babyBallWeightG: 180 } as const;
+
 /** The reference case from the spec; tests override single fields. */
 export function referenceInput(overrides: Partial<CalcInput> = {}): CalcInput {
   return {

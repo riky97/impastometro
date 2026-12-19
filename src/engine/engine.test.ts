@@ -6,7 +6,7 @@ import { buildSchedule } from './schedule';
 import { pizzaOvenSuitability, wSuitability } from './suitability';
 import { effectiveHours, yeastPct } from './yeast';
 import { waterTempC } from './water';
-import { referenceInput } from './fixtures';
+import { NO_BABY, referenceInput } from './fixtures';
 import { parseLocalDateTime } from './dates';
 
 const at = (s: string): number => parseLocalDateTime(s) ?? NaN;
@@ -86,9 +86,9 @@ describe('yeast and water temperature', () => {
 describe('quantities', () => {
   it('derives flour from the number of balls', () => {
     const r = calculate(
-      referenceInput({ quantity: { mode: 'balls', balls: 6, ballWeightG: 280 } }),
+      referenceInput({ quantity: { mode: 'balls', balls: 6, ballWeightG: 280, ...NO_BABY } }),
     );
-    expect(r.balls).toEqual({ count: 6, weightG: 280, leftoverG: 0 });
+    expect(r.balls).toEqual({ count: 6, weightG: 280, leftoverG: 0, baby: { count: 0, weightG: 180 } });
     // 1680 g of balls plus the scrap margin.
     expect(r.ingredients.scrapG).toBeGreaterThan(0);
     expect(Math.abs(r.ingredients.totalG - 1680 - r.ingredients.scrapG)).toBe(0);
@@ -205,10 +205,10 @@ describe('validation', () => {
     expect(
       codes({ quantity: { mode: 'flour', flourKg: 11, ballWeightG: 280, split: 'equal' } }),
     ).toContain('flour-out-of-range');
-    expect(codes({ quantity: { mode: 'balls', balls: 0, ballWeightG: 280 } })).toContain(
+    expect(codes({ quantity: { mode: 'balls', balls: 0, ballWeightG: 280, ...NO_BABY } })).toContain(
       'balls-out-of-range',
     );
-    expect(codes({ quantity: { mode: 'balls', balls: 4, ballWeightG: 500 } })).toContain(
+    expect(codes({ quantity: { mode: 'balls', balls: 4, ballWeightG: 500, ...NO_BABY } })).toContain(
       'ball-weight-out-of-range',
     );
   });

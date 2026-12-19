@@ -29,6 +29,9 @@ export interface ProcedureContext {
   waterTempC: number;
   ballCount: number;
   ballWeightG: number;
+  /** Baby balls in the same dough (ball products only; 0 = none). */
+  babyCount: number;
+  babyWeightG: number;
 }
 
 export interface PhaseProcedure {
@@ -148,7 +151,8 @@ function shapeSteps(ctx: ProcedureContext): string[] {
       ? 'in cassettine unte, lasciando 3-4 cm tra un panetto e l’altro'
       : 'ognuno nel suo contenitore, lasciando 3-4 cm di spazio attorno';
   return [
-    `Dividi l'impasto in ${ctx.ballCount} panetti da circa ${ctx.ballWeightG} g.`,
+    `Dividi l'impasto in ${ctx.ballCount} panetti da circa ${ctx.ballWeightG} g` +
+      (ctx.babyCount > 0 ? ` e ${ctx.babyCount} baby da circa ${ctx.babyWeightG} g.` : '.'),
     'Forma le palline chiudendo bene la base.',
     `Disponili ${where}.`,
   ];

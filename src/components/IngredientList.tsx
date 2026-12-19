@@ -1,4 +1,4 @@
-import { EXTRA_LABELS, unitName } from '../data/messages.it';
+import { babySuffix, EXTRA_LABELS, unitName } from '../data/messages.it';
 import type { CalcResult } from '../engine/calculate';
 import { cardClass, sectionTitle } from './ui';
 
@@ -50,6 +50,7 @@ export function IngredientList({ result, showDryYeast, onToggleYeast }: Props) {
       </h2>
       <p className="mt-1 font-semibold tabular-nums text-ink">
         {balls.count} {unitName(result.unit, balls.count)} da {balls.weightG} g
+        {babySuffix(balls.baby)}
         {balls.leftoverG > 0 && <> + {balls.leftoverG} g di impasto avanzato</>}
         {ing.scrapG > 0 && <> + {ing.scrapG} g di margine per lo scarto</>}.
       </p>
