@@ -145,9 +145,12 @@ export function buildSchedule(input: ScheduleInput): Schedule {
   let pct = input.fixedYeastPct ?? BENCH_RISE.refYeastPct;
   let fridgeH = 0;
   let eff = 0.5;
+  const acclimateFor = (fridgeHours: number): number =>
+    timing.acclimate ? outOfFridgeMin(input.ambientTempC, fridgeHours, timing.acclimate) : 0;
   for (let i = 0; i < MAX_ITERATIONS; i++) {
     const rise = benchRiseMin(pct, input.ambientTempC) * doughFactor;
-    const out = outOfFridgeMin(input.ambientTempC, fridgeH, timing.outOfFridge);
+    const out =
+      outOfFridgeMin(input.ambientTempC, fridgeH, timing.outOfFridge) + acclimateFor(fridgeH);
     const fridgeMin = Math.max(0, totalMin - mixingMin - restMin - rise - out);
     const nextFridgeH = fridgeMin / 60;
     eff = effectiveHours((totalMin - fridgeMin) / 60, nextFridgeH);
@@ -161,17 +164,20 @@ export function buildSchedule(input: ScheduleInput): Schedule {
   // Whole-minute phases; the fridge absorbs the rounding so the phases always sum to the total.
   const riseMin = Math.round(benchRiseMin(pct, input.ambientTempC) * doughFactor);
   const outMin = Math.round(outOfFridgeMin(input.ambientTempC, fridgeH, timing.outOfFridge));
-  const rawFridge = totalMin - mixingMin - restMin - riseMin - outMin;
+  const acclimateMin = Math.round(acclimateFor(fridgeH));
+  const rawFridge = totalMin - mixingMin - restMin - riseMin - acclimateMin - outMin;
   const fridgeMin = Math.max(0, rawFridge);
   const riseStart = afterRestMs;
   const fridgeStart = addMinutes(riseStart, riseMin);
-  const outStart = addMinutes(fridgeStart, fridgeMin);
+  const acclimateStart = addMinutes(fridgeStart, fridgeMin);
+  const outStart = addMinutes(acclimateStart, acclimateMin);
 
   return {
     phases: [
       ...head(),
       span('preFridgeRise', riseStart, riseMin),
       span('fridge', fridgeStart, fridgeMin),
+      ...(timing.acclimate ? [span('acclimate', acclimateStart, acclimateMin)] : []),
       span('outOfFridge', outStart, outMin),
       ...tail(),
     ],

@@ -13,6 +13,7 @@ type PhaseKey =
   | 'shape'
   | 'preFridgeRise'
   | 'fridge'
+  | 'acclimate'
   | 'outOfFridge'
   | 'ambientRise'
   | 'topping'
@@ -49,6 +50,7 @@ export const PHASE_TITLES: Record<PhaseKey, string> = {
   shape: 'Staglio',
   preFridgeRise: 'Prima del frigo',
   fridge: 'Frigorifero',
+  acclimate: 'Acclimatamento',
   outOfFridge: 'Fuori frigo',
   ambientRise: 'Lievitazione a temperatura ambiente',
   topping: 'Condisci',
@@ -164,6 +166,7 @@ const STEPS: Record<Exclude<PhaseKey, 'mix' | 'bake' | 'shape'>, string[]> = {
     'Lascia i panetti a temperatura ambiente finché crescono di circa il 30%, fino a sfiorarsi.',
   ],
   fridge: ['Copri i contenitori e mettili in frigorifero fino all’ora indicata.'],
+  acclimate: [],
   outOfFridge: [
     'Tira fuori i panetti: devono tornare a temperatura ambiente fino a diventare elastici e stendibili.',
   ],
@@ -196,8 +199,12 @@ const FOCACCIA_STEPS: Partial<Record<PhaseKey, string[]>> = {
     'Lascia il contenitore a temperatura ambiente finché l’impasto cresce di circa il 30%.',
   ],
   fridge: ['Copri il contenitore e mettilo in frigorifero fino all’ora indicata.'],
+  acclimate: [
+    'Tira fuori il contenitore e lascialo coperto a temperatura ambiente, senza toccare l’impasto.',
+    'È pronto quando non è più freddo al tatto e si stende senza ritirarsi.',
+  ],
   outOfFridge: [
-    'Tira fuori l’impasto, versalo nella teglia unta e allargalo con le mani unte, senza forzarlo.',
+    'Versa l’impasto nella teglia unta e allargalo con le mani unte, senza forzarlo.',
     'Lascia lievitare in teglia, coperto, in un posto tiepido (28-30 °C), fino a quasi i bordi.',
   ],
   ambientRise: [
@@ -305,7 +312,17 @@ export function buildProcedure(ctx: ProcedureContext): PhaseProcedure[] {
     kind === 'recco'
       ? ['mix', 'rest', 'topping', 'bake']
       : ctx.route === 'fridge'
-        ? ['mix', 'rest', 'shape', 'preFridgeRise', 'fridge', 'outOfFridge', 'topping', 'bake']
+        ? ([
+            'mix',
+            'rest',
+            'shape',
+            'preFridgeRise',
+            'fridge',
+            ...(ctx.profile.timing.acclimate ? (['acclimate'] as const) : []),
+            'outOfFridge',
+            'topping',
+            'bake',
+          ] satisfies PhaseKey[])
         : ['mix', 'rest', 'shape', 'ambientRise', 'topping', 'bake'];
   const titles = phaseTitles(ctx.profile, ctx.route);
   const stepsFor = (id: PhaseKey): string[] => {

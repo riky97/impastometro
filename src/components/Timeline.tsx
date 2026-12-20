@@ -10,6 +10,7 @@ const SERIES: Partial<Record<PhaseId, string>> = {
   preFridgeRise: 'bg-series-warm',
   ambientRise: 'bg-series-warm',
   fridge: 'bg-series-cold',
+  acclimate: 'bg-series-rest',
   outOfFridge: 'bg-series-warm',
 };
 

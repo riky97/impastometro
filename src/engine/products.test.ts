@@ -91,10 +91,33 @@ describe('focaccia genovese', () => {
       'shape',
       'preFridgeRise',
       'fridge',
+      'acclimate',
       'outOfFridge',
       'topping',
       'bake',
     ]);
+  });
+
+  it('lets the cold dough warm up in its container before it is stretched in the tray', () => {
+    const r = calculate(genovese({ ambientTempC: 24 }));
+    const phase = (id: string) => r.schedule.phases.find((p) => p.id === id);
+    const fridge = phase('fridge');
+    const acclimate = phase('acclimate');
+    const tray = phase('outOfFridge');
+    expect(acclimate?.durationMin).toBe(90);
+    expect(tray?.durationMin).toBe(110);
+    expect(acclimate?.startMs).toBe((fridge?.startMs ?? 0) + (fridge?.durationMin ?? 0) * 60_000);
+    expect(tray?.startMs).toBe((acclimate?.startMs ?? 0) + 90 * 60_000);
+    expect(phase('bake')?.startMs).toBe(at('2026-11-15T12:00'));
+  });
+
+  it('interpolates the warm-up time by room temperature', () => {
+    const minutes = (ambientTempC: number) =>
+      calculate(genovese({ ambientTempC })).schedule.phases.find((p) => p.id === 'acclimate')
+        ?.durationMin;
+    expect(minutes(18)).toBe(120);
+    expect(minutes(21)).toBe(105);
+    expect(minutes(30)).toBe(75);
   });
 
   it('puts oil in the dough and computes brine and pan oil per gram of dough', () => {
@@ -155,7 +178,9 @@ describe('pane', () => {
 
   it('has no extra ingredients and limits the loaf weight', () => {
     expect(calculate(pane()).extras).toEqual([]);
-    const tooLight = calculate(pane({ quantity: { mode: 'balls', balls: 2, ballWeightG: 100, ...NO_BABY } }));
+    const tooLight = calculate(
+      pane({ quantity: { mode: 'balls', balls: 2, ballWeightG: 100, ...NO_BABY } }),
+    );
     expect(tooLight.issues.map((i) => i.code)).toContain('ball-weight-out-of-range');
   });
 });

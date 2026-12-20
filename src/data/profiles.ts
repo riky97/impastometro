@@ -31,6 +31,11 @@ export interface Timing {
   defaultTotalMin: number;
   /** Minutes out of the fridge before baking, by ambient °C (linear interpolation). */
   outOfFridge: readonly { tempC: number; minutes: number }[];
+  /**
+   * Minutes the cold dough sits covered in its container before it can be stretched, by ambient °C.
+   * When set, this phase comes between the fridge and `outOfFridge`.
+   */
+  acclimate?: readonly { tempC: number; minutes: number }[];
 }
 
 /** Extra ingredient as a ratio of the dough weight of the whole batch (grams per gram of dough). */
@@ -157,10 +162,17 @@ export const GENOVESE: ProductProfile = {
     minTotalH: 4,
     maxFridgeH: 72,
     defaultTotalMin: 20 * 60, // overnight in the fridge, baked the next day at lunch
+    // In the tray: stretch, final proof (~60-110 min) and the 20 min brine rest.
     outOfFridge: [
-      { tempC: 18, minutes: 210 },
-      { tempC: 24, minutes: 150 },
-      { tempC: 30, minutes: 120 },
+      { tempC: 18, minutes: 130 }, // ASSUMPTION
+      { tempC: 24, minutes: 110 },
+      { tempC: 30, minutes: 80 },
+    ],
+    // Cold dough is too stiff to stretch: it rests covered in its container first.
+    acclimate: [
+      { tempC: 18, minutes: 120 }, // ASSUMPTION
+      { tempC: 24, minutes: 90 },
+      { tempC: 30, minutes: 75 },
     ],
   },
   // Per gram of dough: brine of 2 parts water to 1 part oil (180 g for a 600 g tray), salt ~9 % of

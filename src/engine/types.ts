@@ -39,6 +39,7 @@ export type PhaseId =
   | 'shape'
   | 'preFridgeRise'
   | 'fridge'
+  | 'acclimate'
   | 'outOfFridge'
   | 'ambientRise'
   | 'topping'
