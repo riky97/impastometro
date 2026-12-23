@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { PlusIcon } from '../components/icons';
 import { ProductIcon } from '../components/ProductIcon';
 import { RecipeCard } from '../components/RecipeCard';
@@ -41,9 +42,16 @@ export function Dashboard({ state }: { state: WizardState }) {
   const inProgress = isUnsaved(state, recipes);
   const { requestNew, requestDuplicate, requestRemove, dialogs } = useRecipeFlows(inProgress);
   const now = Date.now();
+  const [swipedId, setSwipedId] = useState<string | null>(null);
 
   return (
-    <div className="space-y-5">
+    <div
+      className="space-y-5"
+      // A touch anywhere outside the open row closes it.
+      onTouchStart={(e) => {
+        if (!(e.target as Element).closest('[data-swipe-open]')) setSwipedId(null);
+      }}
+    >
       <div className="flex items-center justify-between gap-3">
         <h2 className="text-lg font-semibold text-ink">Le tue ricette</h2>
         <button type="button" className={`${btnSecondary} gap-2`} onClick={requestNew}>
@@ -64,6 +72,8 @@ export function Dashboard({ state }: { state: WizardState }) {
             onRename={(name) => recipeActions.rename(recipe.id, name)}
             onDuplicate={() => requestDuplicate(recipe)}
             onRemove={() => requestRemove(recipe)}
+            swiped={swipedId === recipe.id}
+            onSwipe={(open) => setSwipedId(open ? recipe.id : null)}
           />
         ))}
       </ul>
